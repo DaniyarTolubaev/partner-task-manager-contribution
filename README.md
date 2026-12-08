@@ -1,164 +1,239 @@
 # Advanced Task Manager & Team Collaboration
 
-A static task manager built for the Vistula University Practical Assignment – Advanced Task Manager & Team Collaboration. It uses HTML, CSS, vanilla JavaScript, the Supabase PostgreSQL database and the Supabase REST API. No separate backend server or frontend framework is required.
+A static task management application developed for the Vistula University Practical Assignment – Advanced Task Manager & Team Collaboration.
+
+The application allows users to create, edit, complete, delete, categorize and filter tasks. It also provides a statistics dashboard with live data retrieved from Supabase.
+
+The project is built using HTML, CSS, Vanilla JavaScript, Supabase PostgreSQL and the Supabase REST API. No separate backend server or frontend framework is required.
 
 **Student ID:** 73495
 
 ## Technologies
 
-- HTML5 and CSS3
-- Vanilla JavaScript (`fetch`, `async`/`await`)
-- Supabase PostgreSQL and PostgREST REST API
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- JavaScript Fetch API
+- Async/Await
+- Supabase PostgreSQL
+- Supabase REST API (PostgREST)
+- Git and GitHub
 - GitHub Pages
 
-## Project files
+## Project Structure
 
-All website files are located directly in the repository root:
+All application files are located directly in the repository root.
 
 ```text
 .
-├── index.html       # Main task manager
-├── app.js           # Task/category CRUD and combined filters
-├── statistics.html  # Live statistics dashboard
-├── statistics.js    # Statistics retrieval and calculations
-├── style.css        # Shared responsive styles
-├── config.json      # Supabase URL, public key and task table name
-├── info.json        # Assignment metadata
-├── database.sql     # Independent demo database schema and RLS policies
-└── README.md
+├── index.html          # Main task manager interface
+├── app.js              # Task and category CRUD operations
+├── statistics.html    # Task statistics dashboard
+├── statistics.js      # Statistics retrieval and calculations
+├── style.css           # Responsive application styling
+├── config.json         # Supabase configuration
+├── info.json           # Assignment metadata
+├── database.sql        # Database schema and RLS policies
+└── README.md           # Project documentation
 ```
 
-## Database structure
+## Database Structure
 
-**Important: use a NEW, separate Supabase project for this assignment.** Do not run `database.sql` in the Supabase project used by your previous Task Manager assignment. The script creates the two tables required by this extended project and does not alter or delete the previous project's data.
+The application uses a Supabase PostgreSQL database with two main tables.
 
-### `categories`
+### Categories
 
-| Column | Type | Purpose |
-| --- | --- | --- |
-| `id` | `BIGINT` identity, primary key | Unique category identifier |
-| `name` | `TEXT NOT NULL UNIQUE` | Category name |
+| Column | Type | Description |
+|---|---|---|
+| id | BIGINT | Primary key |
+| name | TEXT | Unique category name |
 
-### `tasks`
+### Tasks
 
-| Column | Type | Purpose |
-| --- | --- | --- |
-| `id` | `BIGINT` identity, primary key | Unique task identifier |
-| `title` | `TEXT NOT NULL` | Task title |
-| `description` | `TEXT` | Optional task description |
-| `completed` | `BOOLEAN NOT NULL DEFAULT FALSE` | Completion state |
-| `category_id` | `BIGINT NOT NULL`, foreign key | References `categories.id` |
+| Column | Type | Description |
+|---|---|---|
+| id | BIGINT | Primary key |
+| title | TEXT | Task title |
+| description | TEXT | Optional task description |
+| completed | BOOLEAN | Task completion status |
+| category_id | BIGINT | Foreign key referencing categories |
 
 ### Relationship
 
-This is a one-to-many relationship. One category can be assigned to many tasks. Each task must belong to exactly one category. The `category_id` foreign key connects each task to the primary key `categories.id`. `ON DELETE RESTRICT` prevents deleting a category while tasks still reference it.
+The database uses a one-to-many relationship between categories and tasks.
 
-The SQL inserts three initial categories: `University`, `Work`, and `Personal`.
+One category can contain multiple tasks, while each task belongs to one category.
 
-## Supabase setup
+The `category_id` foreign key connects the `tasks` table with the `categories` table.
 
-1. Create a **new Supabase project** dedicated to this extended assignment. Do not select your old Practical Assignment 1 project.
-2. Open the new project's **SQL Editor**.
-3. Open this repository's `database.sql`, copy its complete contents into the SQL Editor, and run it.
-4. In the new Supabase project's API settings, copy the Project URL and the public **Publishable key** (or legacy `anon` key).
-5. Open `config.json` and replace the two placeholders:
+Three initial categories are provided:
+
+- University
+- Work
+- Personal
+
+## Supabase Configuration
+
+The application uses Supabase as its database and backend service.
+
+To configure the project:
+
+1. Create a separate Supabase project for this assignment.
+2. Open the Supabase SQL Editor.
+3. Execute the SQL script from `database.sql`.
+4. Open the API Keys section in Supabase settings.
+5. Copy the Project URL and Publishable API key.
+6. Open `config.json` and enter the project configuration.
+
+Example configuration:
 
 ```json
 {
-  "supabaseUrl": "https://YOUR_NEW_PROJECT_REF.supabase.co",
+  "supabaseUrl": "https://YOUR_PROJECT.supabase.co",
   "supabasePublishableKey": "YOUR_PUBLIC_PUBLISHABLE_KEY",
-  "tableName": "tasks"
+  "tableName": "tasks",
+  "categoryTableName": "categories"
 }
 ```
 
-6. Save the file and test the app through a local HTTP server or GitHub Pages. Do not open the HTML file directly using a `file://` URL because the application loads `config.json` with `fetch()`.
+Never include a Supabase `service_role` key, database password or other secret credentials in the public repository.
 
-Never put a `service_role` key, database password, or other secret in this repository. A publishable/anon key is intended for browser use, but access is controlled by grants and RLS policies.
+The application uses the public Publishable key. Database permissions and Row Level Security policies control access to the data.
 
-### Row Level Security note
+### Row Level Security
 
-RLS is enabled on both tables. The SQL grants the `anon` role the operations required by this public classroom demo. The policies allow visitors with the public key to read and modify demo tasks and to read/create categories. This intentionally open access is only suitable for non-sensitive demonstration data. Do not use this policy design for private or production tasks; production use should add authentication and user-specific policies.
+RLS is enabled on the database tables.
 
-## Supabase REST API examples
+The provided SQL script configures the permissions required for the classroom demonstration application.
 
-The application sends requests to the Supabase REST API using the URL and public key from `config.json`.
+These policies are intended for non-sensitive demonstration data only. Production applications should implement authentication and user-specific access policies.
 
-| Method | REST path | Purpose |
-| --- | --- | --- |
-| `GET` | `/rest/v1/categories?select=*` | Retrieve categories |
-| `POST` | `/rest/v1/categories` | Create a category |
-| `GET` | `/rest/v1/tasks?select=*,categories(name)` | Retrieve tasks and category names |
-| `GET` | `/rest/v1/tasks?category_id=eq.1&select=*,categories(name)` | Filter by category (example ID) |
-| `GET` | `/rest/v1/tasks?completed=eq.false&select=*,categories(name)` | Retrieve incomplete tasks |
-| `POST` | `/rest/v1/tasks` | Create a task |
-| `PATCH` | `/rest/v1/tasks?id=eq.1` | Update a task (example ID) |
-| `DELETE` | `/rest/v1/tasks?id=eq.1` | Delete a task (example ID) |
+## Application Functionality
 
-Category and completion filters can be combined:
+### Task Management
 
-```text
-/rest/v1/tasks?category_id=eq.1&completed=eq.false&select=*,categories(name)
-```
+- Create new tasks.
+- Edit existing tasks.
+- Delete tasks.
+- Mark tasks as completed.
+- Change task completion status.
+- Add task descriptions.
+- Assign categories to tasks.
+- Display tasks retrieved from Supabase.
+- Persist changes in the PostgreSQL database.
 
-The numeric IDs above are examples only. The application uses IDs returned by the database; it does not assume that IDs start at 1.
+### Category Management
 
-## Application functionality
-
-- Display, create, edit, complete/incomplete, and delete tasks.
 - Create and display categories.
-- Assign a required category to each task and change the category when editing.
-- Display the category name next to each task.
-- Filter tasks by category and completion status; both filters can be combined.
-- Display loading, empty, success, and error messages.
-- Persist task and category data in Supabase across page refreshes.
+- Assign categories to tasks.
+- Filter tasks by category.
+- Display category names alongside tasks.
 
-## Statistics page
+### Task Filtering
 
-Open `statistics.html` from the main page. The statistics dashboard retrieves tasks and categories from Supabase and calculates:
+Users can filter tasks using:
 
-- Total tasks.
+- All tasks.
 - Completed tasks.
 - Incomplete tasks.
-- Percentage of completed tasks.
+- Individual categories.
+
+Category and completion filters can be combined.
+
+## Statistics Dashboard
+
+The application includes a separate statistics page available through `statistics.html`.
+
+The dashboard retrieves current task and category data directly from Supabase using the REST API.
+
+### Statistics Features
+
+- Total number of tasks.
+- Number of completed tasks.
+- Number of incomplete tasks.
+- Task completion percentage.
 - Number of tasks in each category.
+- Category-based task distribution.
+- Visual progress indicators.
+- Refresh Statistics button.
 
-The **Refresh Statistics** button retrieves fresh data and updates the dashboard. Values are not hardcoded. The page currently identifies student `73495` as the implementer and contains a placeholder for the partner's student ID; replace that placeholder with the partner's actual ID after confirming it.
+All statistics are calculated dynamically using data retrieved from the database. Values are not hardcoded.
 
-## `info.json`
+The Refresh Statistics functionality allows users to retrieve the latest database information without manually reloading the application.
 
-The metadata file is available at `/info.json` after deployment and contains `studentId`, `applicationName`, and `version`.
+## Supabase REST API
 
-## Run locally
+The application communicates with Supabase using HTTP requests.
 
-Serve the repository root over HTTP. For example, if Python is installed:
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/rest/v1/categories?select=*` | Retrieve categories |
+| POST | `/rest/v1/categories` | Create categories |
+| GET | `/rest/v1/tasks?select=*,categories(name)` | Retrieve tasks |
+| POST | `/rest/v1/tasks` | Create tasks |
+| PATCH | `/rest/v1/tasks?id=eq.1` | Update tasks |
+| DELETE | `/rest/v1/tasks?id=eq.1` | Delete tasks |
+
+The statistics page also retrieves task and category information using GET requests.
+
+## Running the Application Locally
+
+1. Download or clone the repository.
+2. Configure the Supabase project.
+3. Update `config.json`.
+4. Open the project directory in Visual Studio Code.
+5. Start a local HTTP server.
+
+For example, using Python:
 
 ```bash
 py -m http.server 8000
 ```
 
-Then open `http://localhost:8000/` in a browser. Configure the new Supabase project first, then test task CRUD, category creation and assignment, both filters together, statistics, and the refresh button.
+Open the following address in your browser:
 
-## GitHub Pages deployment
+```text
+http://localhost:8000/
+```
 
-1. Create a new **public** repository named `vistula-task-manager-extended`.
-2. Put the contents of this project directory directly in the repository root (so `index.html` is at the top level, not inside another `task_manager/` folder).
-3. Commit and push the files.
-4. In GitHub, open **Settings → Pages** and configure deployment from the required branch and the `/ (root)` folder.
-5. After GitHub Pages finishes deploying, verify these URLs:
-   - Main application: `https://USERNAME.github.io/vistula-task-manager-extended/`
-   - Statistics: `https://USERNAME.github.io/vistula-task-manager-extended/statistics.html`
-   - Metadata: `https://USERNAME.github.io/vistula-task-manager-extended/info.json`
+The statistics dashboard is available at:
 
-**Deployed application URL:** `[Add the actual GitHub Pages URL after deployment]`
+```text
+http://localhost:8000/statistics.html
+```
 
-## Team collaboration – Pull Requests
+The application must be served through HTTP because it uses `fetch()` to retrieve configuration and database information.
 
-- Pull Request implemented by partner and merged into this repository: `[Add actual merged PR URL]`
-- Equivalent contribution merged into partner's repository: `[Add actual merged PR URL]`
+## GitHub Pages Deployment
 
-Replace these placeholders only with real merged Pull Request URLs. The partner should implement the statistics page through a Pull Request, and both repositories should show the required merged collaboration history.
+The application can be hosted using GitHub Pages.
 
-## Before submission
+Deployment steps:
+
+1. Upload the project files to a public GitHub repository.
+2. Open repository Settings.
+3. Navigate to Pages.
+4. Select Deploy from a branch.
+5. Select the `main` branch.
+6. Select the `/ (root)` directory.
+7. Save the configuration.
+8. Wait for GitHub Pages to complete deployment.
+
+After deployment, the application should be accessible through the following URLs:
+
+- Main application: `https://USERNAME.github.io/REPOSITORY/`
+- Statistics dashboard: `https://USERNAME.github.io/REPOSITORY/statistics.html`
+- Assignment metadata: `https://USERNAME.github.io/REPOSITORY/info.json`
+
+**Deployed Application URL:** Add the actual working GitHub Pages URL here.
+
+## Team Collaboration – GitHub Pull Requests
+
+The project uses GitHub for version control and team collaboration.
+
+Development contributions are organized using separate branches and Pull Requests.
+
+### My Contribution – Student ID: 73495
 
 - [ ] A separate new Supabase project is used.
 - [ ] `database.sql` has been executed in that new project.
@@ -190,3 +265,4 @@ The following operations are supported:
 All task and category data is stored in Supabase PostgreSQL.
 
 
+My contribution focused on implementing and integrating the task statistics functionality
