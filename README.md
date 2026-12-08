@@ -171,6 +171,7 @@ Replace these placeholders only with real merged Pull Request URLs. The partner 
 - [ ] README contains the actual deployment and Pull Request URLs.
 
 - [ ] 
+
 ## API Testing
 
 The application communicates with Supabase through its REST API.
@@ -187,4 +188,5 @@ The following operations are supported:
 | PATCH | `/tasks?id=eq.1` | Update task information |
 
 All task and category data is stored in Supabase PostgreSQL.
+
 
