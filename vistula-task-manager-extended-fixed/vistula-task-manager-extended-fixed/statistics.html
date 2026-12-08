@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fc">
+    <meta name="description" content="Live task completion and category statistics.">
+    <title>Task Statistics | Task Manager</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./statistics.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="Task Manager home">
+        <span class="brand-mark" aria-hidden="true">✓</span>
+        <span>Task Manager</span>
+      </a>
+      <span class="student-badge">Implemented by <strong>73495</strong></span>
+    </header>
+
+    <main class="page-shell statistics-shell">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">YOUR PROGRESS</p>
+        <h1 id="page-title">Task statistics</h1>
+        <p class="intro-copy">A live snapshot of tasks and category progress from Supabase.</p>
+      </section>
+
+      <section class="statistics-toolbar" aria-label="Statistics controls">
+        <p id="statistics-status" class="status-message" role="status" aria-live="polite">Statistics have not been loaded yet.</p>
+        <button id="refresh-statistics" class="button button-primary" type="button">Refresh statistics <span aria-hidden="true">↻</span></button>
+      </section>
+
+      <section class="statistics-grid" aria-label="Task summary">
+        <article class="panel statistic-card">
+          <p class="eyebrow">ALL WORK</p>
+          <p id="total-tasks" class="statistic-value">—</p>
+          <p class="statistic-caption">Total tasks</p>
+        </article>
+        <article class="panel statistic-card">
+          <p class="eyebrow">DONE</p>
+          <p id="completed-tasks" class="statistic-value">—</p>
+          <p class="statistic-caption">Completed tasks</p>
+        </article>
+        <article class="panel statistic-card">
+          <p class="eyebrow">UP NEXT</p>
+          <p id="incomplete-tasks" class="statistic-value">—</p>
+          <p class="statistic-caption">Incomplete tasks</p>
+        </article>
+        <article class="panel statistic-card">
+          <p class="eyebrow">COMPLETION</p>
+          <p id="completion-percentage" class="statistic-value">—</p>
+          <p class="statistic-caption">Tasks completed</p>
+          <div class="progress-track" role="progressbar" aria-label="Overall task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="overall-progress" class="progress-fill"></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel category-statistics" aria-labelledby="category-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">WHERE IT HAPPENS</p>
+            <h2 id="category-heading">Tasks by category</h2>
+          </div>
+          <span id="category-total" class="task-count">—</span>
+        </div>
+        <div id="category-breakdown" class="category-breakdown" aria-live="polite">
+          <p class="list-note">Refresh to load category statistics.</p>
+        </div>
+      </section>
+
+      <p class="partner-note">Partner student ID: <strong>[PLACEHOLDER — not provided]</strong></p>
+
+      <footer class="page-footer">
+        <span>Small steps make big progress.</span>
+        <a href="./index.html">Back to tasks <span aria-hidden="true">↗</span></a>
+      </footer>
+    </main>
+  </body>
+</html>
