@@ -169,3 +169,22 @@ Replace these placeholders only with real merged Pull Request URLs. The partner 
 - [ ] `info.json` is publicly accessible.
 - [ ] Partner's Pull Request and the reciprocal Pull Request are merged.
 - [ ] README contains the actual deployment and Pull Request URLs.
+
+- [ ] 
+## API Testing
+
+The application communicates with Supabase through its REST API.
+
+The following operations are supported:
+
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| GET | `/categories?select=*` | Retrieve all categories |
+| POST | `/categories` | Create a new category |
+| GET | `/tasks?select=*,categories(name)` | Retrieve tasks with category names |
+| GET | `/tasks?category_id=eq.1` | Filter tasks by category |
+| GET | `/tasks?completed=eq.false` | Retrieve incomplete tasks |
+| PATCH | `/tasks?id=eq.1` | Update task information |
+
+All task and category data is stored in Supabase PostgreSQL.
+
